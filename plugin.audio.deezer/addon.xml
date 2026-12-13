@@ -1,21 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.audio.deezer" name="Deezer" version="3.0.3" provider-name="Davy39">
+<addon id="plugin.audio.deezer" name="Deezer" version="3.0.8" provider-name="Davy39">
 
     <requires>
 	    <import addon="xbmc.python" version="3.0.0"/>
         <import addon="script.module.requests" version="2.7.0"/>
+        <import addon="script.module.pycryptodome" version="3.4.3"/>
     </requires>
 
     <extension point="xbmc.python.pluginsource" library="addon.py">
         <provides>audio</provides>
-    </extension>
-
-    <extension point="xbmc.addon.repository" name="Davy39's Kodi repo">
-        <dir>
-            <info>https://raw.githubusercontent.com/Davy39/DeezerKodi/master/addons.xml</info>
-            <checksum>https://raw.githubusercontent.com/Davy39/DeezerKodi/master/addons.xml.md5</checksum>
-            <hashes>md5</hashes>
-        </dir>
     </extension>
 
     <extension point="xbmc.addon.metadata">
@@ -23,7 +16,11 @@
         <description lang="en">This addon allows you to stream music from Deezer. You can browse your playlists and loved tracks, search for tracks, artists and albums.</description>
         <disclaimer lang="en">This addon was not provided by Deezer.</disclaimer>
 	    <news>
-- Fixed login and streaming (2024)
+- 3.0.8: uploaded tracks skip pageTrack; no-rights candidates go straight to FALLBACK; temp cleanup only removes files older than 1h so queued tracks are not deleted; quieter diagnostics
+- 3.0.7: request MP3_MISC so user-uploaded (negative ID) tracks can play; unavailable uploads fail fast without renew/re-login loops
+- 3.0.6: auth-cookie aware session cache validation; silent/403 get_url failures renew the license and re-login once; sanitized get_url diagnostics in the log
+- 3.0.5: a failed/unavailable track no longer clears the session cookies (which made every following track unplayable); poisoned session cache self-heals; song.getData fallback when pageTrack has no DATA; no more None-art warnings
+- Fixed login, max-quality streaming with format/track fallback, unique temp track files (no resume/wrong-track collision), dynamic Deezer fanart/art, and removed unused assets
         </news>
 
         <platform>all</platform>  <!-- Not tested -->
@@ -35,7 +32,6 @@
         <email></email>
         <assets>
             <icon>resources/icon.png</icon>
-            <fanart>resources/fanart.jpg</fanart>
             <screenshot></screenshot>
         </assets>
     </extension>

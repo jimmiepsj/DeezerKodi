@@ -15,6 +15,6 @@ class ApiException(DeezerKodiException):
         :param header: Header to display
         :param message: Message to display
         """
-        DeezerKodiException.__init__(self)
+        DeezerKodiException.__init__(self, "{}: {}".format(header, message))
         self.header = header
         self.message = message

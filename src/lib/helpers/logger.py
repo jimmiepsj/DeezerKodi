@@ -16,7 +16,8 @@ class Logger(object):
         """
         Basic log function, adds DeezerKodi prefix.
         """
-        xbmc.log('DeezerKodi: {}'.format(msg.format(*args, **kwargs)), loglevel)
+        text = msg.format(*args, **kwargs) if (args or kwargs) else str(msg)
+        xbmc.log('DeezerKodi: {}'.format(text), loglevel)
 
     @staticmethod
     def debug(msg: str, *args, **kwargs):
