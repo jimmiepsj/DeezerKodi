@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<addons><addon id="plugin.audio.deezer" name="Deezer" version="3.0.8" provider-name="Davy39">
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addons>
+<addon id="plugin.audio.deezer" name="Deezer" version="3.0.8" provider-name="Davy39">
 
     <requires>
 	    <import addon="xbmc.python" version="3.0.0"/>
@@ -35,4 +36,22 @@
             <screenshot></screenshot>
         </assets>
     </extension>
-</addon></addons>
+</addon>
+<addon id="repository.jimmiepsj.deezerkodi" name="DeezerKodi Repository" version="1.0.0" provider-name="jimmiepsj">
+    <extension point="xbmc.addon.repository" name="DeezerKodi Repository">
+        <dir>
+            <info compressed="false">https://raw.githubusercontent.com/jimmiepsj/DeezerKodi/master/addons.xml</info>
+            <checksum>https://raw.githubusercontent.com/jimmiepsj/DeezerKodi/master/addons.xml.md5</checksum>
+            <datadir zip="true">https://raw.githubusercontent.com/jimmiepsj/DeezerKodi/master/</datadir>
+        </dir>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en">Repository for the DeezerKodi addon (plugin.audio.deezer), with automatic updates on every release.</summary>
+        <description lang="en">Install this repository once and Kodi will automatically offer updates of the Deezer addon whenever a new release is published at https://github.com/jimmiepsj/DeezerKodi/releases</description>
+        <platform>all</platform>
+        <license>GPL-3.0</license>
+        <website>https://github.com/jimmiepsj/DeezerKodi</website>
+        <source>https://github.com/jimmiepsj/DeezerKodi</source>
+    </extension>
+</addon>
+</addons>
