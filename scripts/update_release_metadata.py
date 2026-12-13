@@ -36,7 +36,7 @@ def release_section(version):
         "Install the repository addon once and Kodi will update DeezerKodi "
         "automatically on every new release:\n\n"
         f"1. Download [`repository.jimmiepsj.deezerkodi-1.0.0.zip`]"
-        f"(https://github.com/{REPO}/releases/latest/download/repository.jimmiepsj.deezerkodi-1.0.0.zip) "
+        f"(https://raw.githubusercontent.com/{REPO}/master/repository.jimmiepsj.deezerkodi/repository.jimmiepsj.deezerkodi-1.0.0.zip) "
         "(also attached to every release).\n"
         "2. In Kodi: Settings -> Add-ons -> Install from zip file -> select the downloaded zip.\n"
         "3. Then: Install from repository -> DeezerKodi Repository -> Music add-ons -> Deezer.\n\n"

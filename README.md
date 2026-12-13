@@ -16,7 +16,7 @@ Let me know if there is a particular feature you want to see implemented.
 
 Install the repository addon once and Kodi will update DeezerKodi automatically on every new release:
 
-1. Download [`repository.jimmiepsj.deezerkodi-1.0.0.zip`](https://github.com/jimmiepsj/DeezerKodi/releases/latest/download/repository.jimmiepsj.deezerkodi-1.0.0.zip) (also attached to every release).
+1. Download [`repository.jimmiepsj.deezerkodi-1.0.0.zip`](https://raw.githubusercontent.com/jimmiepsj/DeezerKodi/master/repository.jimmiepsj.deezerkodi/repository.jimmiepsj.deezerkodi-1.0.0.zip) (also attached to every release).
 2. In Kodi: Settings -> Add-ons -> Install from zip file -> select the downloaded zip.
 3. Then: Install from repository -> DeezerKodi Repository -> Music add-ons -> Deezer.
 
