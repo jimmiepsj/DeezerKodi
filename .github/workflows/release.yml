@@ -75,3 +75,53 @@ jobs:
               --notes-file /tmp/notes \
               "plugin.audio.deezer-$VERSION.zip"
           fi
+
+      - name: Build repository addon zip
+        run: |
+          mkdir -p /tmp/repo-build
+          cp -r repository.jimmiepsj.deezerkodi /tmp/repo-build/
+          cd /tmp/repo-build && zip -qr "$GITHUB_WORKSPACE/repository.jimmiepsj.deezerkodi-1.0.0.zip" repository.jimmiepsj.deezerkodi
+          gh release upload "$RELEASE_TAG" "$GITHUB_WORKSPACE/repository.jimmiepsj.deezerkodi-1.0.0.zip" --clobber
+
+      - name: Update README, CHANGELOG and Kodi repository catalog
+        if: github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin master
+          git checkout master
+          python3 scripts/update_release_metadata.py "$VERSION"
+          mkdir -p plugin.audio.deezer
+          cp "plugin.audio.deezer-$VERSION.zip" "plugin.audio.deezer/plugin.audio.deezer-$VERSION.zip"
+          cp repository.jimmiepsj.deezerkodi-1.0.0.zip repository.jimmiepsj.deezerkodi/repository.jimmiepsj.deezerkodi-1.0.0.zip
+          git add README.md CHANGELOG.md addons.xml addons.xml.md5 \
+            "plugin.audio.deezer/plugin.audio.deezer-$VERSION.zip" \
+            repository.jimmiepsj.deezerkodi/repository.jimmiepsj.deezerkodi-1.0.0.zip
+          if git diff --cached --quiet; then
+            echo "Metadata already up to date for v$VERSION"
+          else
+            git commit -m "Update README, CHANGELOG and Kodi repository catalog for v$VERSION [skip ci]"
+            git push origin master
+          fi
+
+      - name: Open pull request to the original addon (davy39/DeezerKodi)
+        if: github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
+        env:
+          UPSTREAM_PR_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
+        run: |
+          if [ -z "$UPSTREAM_PR_TOKEN" ]; then
+            echo "::notice::UPSTREAM_PR_TOKEN secret not set; skipping upstream PR. Create a fine-grained PAT with pull-request write access and save it as the UPSTREAM_PR_TOKEN repository secret to enable automatic PRs to davy39/DeezerKodi."
+            exit 0
+          fi
+          EXISTING=$(GH_TOKEN="$UPSTREAM_PR_TOKEN" gh api "repos/davy39/DeezerKodi/pulls?head=jimmiepsj:master&state=open" --jq 'length')
+          if [ "$EXISTING" != "0" ]; then
+            echo "An open PR from jimmiepsj:master already exists upstream; it will pick up v$VERSION automatically."
+            exit 0
+          fi
+          GH_TOKEN="$UPSTREAM_PR_TOKEN" gh api repos/davy39/DeezerKodi/pulls \
+            -f title="Release v$VERSION: unplayable-track fixes and release automation" \
+            -f head="jimmiepsj:master" \
+            -f base="master" \
+            -f body="This PR brings the jimmiepsj fork up to v$VERSION. Highlights are in CHANGELOG.md and in the release notes: https://github.com/jimmiepsj/DeezerKodi/releases/tag/v$VERSION
+
+          Key fixes since 3.0.3: a failed/unavailable track no longer clears the session cookies (which made every following track unplayable); poisoned session cache self-heals; MP3_MISC is requested so user-uploaded (negative ID) tracks play; no-rights candidates go straight to FALLBACK; temp cleanup no longer deletes queued tracks; a Kodi repository addon provides automatic updates; README/CHANGELOG/catalog are updated by the release workflow."
