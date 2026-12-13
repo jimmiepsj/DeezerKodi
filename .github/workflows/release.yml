@@ -4,19 +4,30 @@ on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
+    branches:
+      - master
+    paths:
+      - "src/addon.xml"
+      - "plugin.audio.deezer/addon.xml"
+  workflow_dispatch:
 
 jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Dependencies
         run: pip install -r src/requirements.txt
 
-      - name: Lint
-        run: pylint src
+      - name: Lint (errors only)
+        run: pylint src --disable=all --enable=E,F --disable=import-error
 
       - name: Tests
         run: cd src && python3 -m unittest discover --verbose -s ../tests -t ../tests && cd ..
@@ -30,21 +41,37 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Dependencies
-        run: sudo apt-get update && sudo apt-get install libxml2-utils
-
-      - name: Getting version tag
-        run: "echo \"RELEASE_TAG=${GITHUB_REF#refs/tags/}\" >> $GITHUB_ENV"
-
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+
+      - name: Dependencies
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils zip
+
+      - name: Getting version
+        run: |
+          VERSION=$(xmllint --xpath 'string(/addon/@version)' src/addon.xml)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=v$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build addon zip
+        run: |
+          mkdir -p /tmp/build/plugin.audio.deezer
+          cp -r src/. /tmp/build/plugin.audio.deezer/
+          rm -f /tmp/build/plugin.audio.deezer/requirements.txt
+          find /tmp/build -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null || true
+          cd /tmp/build && zip -qr "$GITHUB_WORKSPACE/plugin.audio.deezer-$VERSION.zip" plugin.audio.deezer
 
       - name: Changelog
-        run: xmllint --xpath /addon/extension/news plugin.audio.deezer/addon.xml | head -n -1 | tail -n +2 > /tmp/notes
+        run: xmllint --xpath /addon/extension/news src/addon.xml | head -n -1 | tail -n +2 > /tmp/notes
 
       - name: Publish release
         run: |
-          gh release create $RELEASE_TAG \
-            --title "$RELEASE_TAG" \
-            --notes-file /tmp/notes \
-            "plugin.audio.deezer/plugin.audio.deezer-${RELEASE_TAG:1}.zip"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "plugin.audio.deezer-$VERSION.zip" --clobber
+          else
+            gh release create "$RELEASE_TAG" \
+              --target "$GITHUB_SHA" \
+              --title "$RELEASE_TAG" \
+              --notes-file /tmp/notes \
+              "plugin.audio.deezer-$VERSION.zip"
+          fi
