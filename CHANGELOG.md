@@ -2,6 +2,18 @@
 
 
 
+
+## v3.0.8
+
+### [Fix]
+
+- A failed/unavailable track no longer clears the session cookies, which made every following track unplayable; poisoned session cache self-heals
+- Auth-cookie aware session cache validation; silent/403 get_url failures renew the license and re-login once
+- Request MP3_MISC so user-uploaded (negative ID) tracks can play; unavailable uploads fail fast without renew/re-login loops
+- Uploaded tracks skip pageTrack; no-rights candidates go straight to FALLBACK
+- Temp cleanup only removes files older than 1h so queued tracks are not deleted
+- song.getData fallback when pageTrack has no DATA; no more None-art warnings
+
 ## v3.0.3
 
 ### [Fix]

@@ -6,7 +6,9 @@ class AlbumView(BaseView):
 
     def __init__(self, data):
         BaseView.__init__(self, {'path': '/albums/{}'.format(data['id'])}, data['title'], True)
-        self._item.setArt({
-            'thumb': data.get('cover_big'),
-            'icon': data.get('cover_small')
+        cover_big = data.get('cover_big')
+        self.set_art({
+            'thumb': cover_big,
+            'icon': data.get('cover_small'),
+            'fanart': data.get('cover_xl') or cover_big,
         })

@@ -6,7 +6,9 @@ class PlaylistView(BaseView):
 
     def __init__(self, data):
         BaseView.__init__(self, {'path': '/playlists/{}'.format(data['id'])}, data['title'], True)
-        self._item.setArt({
-            'thumb': data.get('picture_big'),
-            'icon': data.get('picture_small')
+        pic_big = data.get('picture_big')
+        self.set_art({
+            'thumb': pic_big,
+            'icon': data.get('picture_small'),
+            'fanart': data.get('picture_xl') or pic_big,
         })

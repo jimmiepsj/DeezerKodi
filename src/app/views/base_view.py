@@ -15,8 +15,16 @@ class BaseView(object):
         :param bool is_dir: This item is a directory
         """
         self.__url = url.build(options)
-        self._item = xbmcgui.ListItem(label)
+        self._item = xbmcgui.ListItem(label or '')
         self.__is_dir = is_dir
+
+    def set_art(self, art: dict):
+        # Kodi warns "Passing None where a string is expected" for every
+        # None art value, so only pass artwork we actually have.
+        clean = {key: value for key, value in (art or {}).items() if value}
+        if clean:
+            self._item.setArt(clean)
+        return self
 
     def set_icon(self, path: str):
         """
@@ -25,9 +33,7 @@ class BaseView(object):
         :param str path: icon's full path
         :return: self, to chain
         """
-        self._item.setArt({
-            'icon': path
-        })
+        self.set_art({'icon': path})
 
         return self
 

@@ -20,6 +20,7 @@ class AlbumsActions(BaseActions):
         for i, _ in enumerate(response['tracks']['data']):
             response['tracks']['data'][i]['album'] = {
                 'title': response['title'],
+                'cover_xl': response.get('cover_xl'),
                 'cover_big': response.get('cover_big'),
                 'cover_small': response.get('cover_small')
             }

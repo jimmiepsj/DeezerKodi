@@ -24,6 +24,7 @@ class PersonalActions(BaseActions):
             BaseView({'path': '/personal/artists'}, 'Artists', True)
             .set_icon(icons + '/artists.png'),
             BaseView({'path': '/personal/flow'}, 'Flow', True)
+            .set_icon(icons + '/chart.png')
         ]
 
     @classmethod

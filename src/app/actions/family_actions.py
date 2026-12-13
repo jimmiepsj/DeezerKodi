@@ -35,6 +35,7 @@ class FamilyActions(BaseActions):
             BaseView({'path': '/family/{}/artists'.format(identifiant)}, 'Artists', True)
             .set_icon(icons + '/artists.png'),
             BaseView({'path': '/family/{}/flow'.format(identifiant)}, 'Flow', True)
+            .set_icon(icons + '/chart.png')
         ]
 
     @classmethod

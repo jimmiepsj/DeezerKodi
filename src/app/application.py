@@ -64,17 +64,18 @@ class Application(object):
             Logger.error("{}: {}".format(e.header, e.message))
             xbmcgui.Dialog().ok(e.header, e.message)
 
-        if isinstance(items, ListView):
-            Logger.debug('Defining content type: {}'.format(items.content_type))
-            xbmcplugin.setContent(self.__args.addon_handle, items.content_type)
+        if items is not None:
+            if isinstance(items, ListView):
+                Logger.debug('Defining content type: {}'.format(items.content_type))
+                xbmcplugin.setContent(self.__args.addon_handle, items.content_type)
 
-        for i, item in enumerate(items):
-            items[i] = item.view(self.__args.base_url)
+            for i, item in enumerate(items):
+                items[i] = item.view(self.__args.base_url)
 
-        xbmcplugin.addDirectoryItems(self.__args.addon_handle, items, len(items))
-        xbmcplugin.endOfDirectory(self.__args.addon_handle)
+            xbmcplugin.addDirectoryItems(self.__args.addon_handle, items, len(items))
+            xbmcplugin.endOfDirectory(self.__args.addon_handle)
 
-        Api.instance().save()
+        Api.save_instance()
 
     def sortable(self, *sorts):
         """
