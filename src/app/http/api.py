@@ -285,12 +285,15 @@ class Api(object):
         if method == 'deezer.getUserData':
             user = results.get('USER') or {}
             options = user.get('OPTIONS') or {}
+            if user.get('USER_ID'):
+                self.user_id = user.get('USER_ID')
             if not results.get('checkForm') or not options.get('license_token'):
                 Logger.warn("deezer.getUserData returned no api/license token")
                 self.renew_timestamp = 0
                 return {}
             self.api_token = results['checkForm']
             self.country = results.get('COUNTRY')
+            self.user_id = user.get('USER_ID')
             self.license_token = options['license_token']
             self.license_expiration = self._normalize_expiry(
                 options.get('expiration_timestamp')

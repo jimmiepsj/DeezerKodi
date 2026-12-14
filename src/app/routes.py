@@ -29,6 +29,8 @@ def load(router: Router):
     router.add("/family/{identifiant}/flow", FamilyActions.flow)
 
     router.add("/personal", PersonalActions.index)
+    router.add("/personal/home", PersonalActions.home)
+    router.add("/personal/home/{section}", PersonalActions.home_section)
     router.add("/personal/playlists", PersonalActions.playlists)
     router.add("/personal/albums", PersonalActions.albums)
     router.add("/personal/artists", PersonalActions.artists)
